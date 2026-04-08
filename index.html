@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MATRIX: ARCHITECT EDITION</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/dist/confetti.browser.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { background: #050505; color: white; font-family: 'Courier New', monospace; text-align: center; }
+        #royal-banner { width: 100%; height: 40px; background: #f1c40f; color: black; font-weight: bold; padding-top: 10px; }
+        .panel { border: 1px solid #333; padding: 20px; margin: 20px; border-radius: 10px; }
+        .btn { padding: 15px 30px; background: #111; border: 1px solid #00f2ff; color: #00f2ff; cursor: pointer; margin: 5px; }
+    </style>
+</head>
+<body>
+    <div id="royal-banner">LINKED TO ARCHITECT</div>
+    <div class="panel">
+        <h1 id="stat-gems">0 💎</h1>
+        <div id="q-text" style="font-size: 2rem;">...</div>
+        <div id="opt-grid"></div>
+    </div>
+    <div id="new-features-container"></div>
+
+    <script>
+        const firebaseConfig = { databaseURL: "https://nexus-firebase-900d4-default-rtdb.firebaseio.com" };
+        firebase.initializeApp(firebaseConfig);
+        const DB = firebase.database();
+
+        // THE MASTER LISTENER: This is the "Doorway" for your console commands
+        DB.ref('system/patch').on('value', s => {
+            const patch = s.val();
+            if (patch && patch.id !== window.lastPatchId) {
+                window.lastPatchId = patch.id;
+                try {
+                    eval(patch.code); // This runs whatever you type in YOUR console
+                } catch(e) { console.log("Injection Error:", e); }
+            }
+        });
+
+        const App = {
+            u: "PLAYER_" + Math.floor(Math.random()*999),
+            nextQ() {
+                let a = Math.floor(Math.random()*10), b = Math.floor(Math.random()*10);
+                document.getElementById('q-text').innerText = `${a} + ${b}`;
+                const grid = document.getElementById('opt-grid');
+                grid.innerHTML = '';
+                [a+b, a+b+2].sort().forEach(o => {
+                    const bttn = document.createElement('button');
+                    bttn.className = 'btn'; bttn.innerText = o;
+                    bttn.onclick = () => { if(o === a+b) { confetti(); } App.nextQ(); };
+                    grid.appendChild(bttn);
+                });
+            }
+        };
+        App.nextQ();
+    </script>
+</body>
+</html>
